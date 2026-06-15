@@ -3,6 +3,7 @@ import { audioCorrectAnswerMP3 } from '../../media/audio_Correct Answer.mp3.js';
 import { audioFinishedMP3 } from '../../media/audio_Finished.mp3.js';
 import { audioWrongAnswerMP3 } from '../../media/audio_Wrong Answer.mp3.js';
 import { imagesBackgroundBgColoredExtended1WEBP } from '../../media/images_Background_Bg-colored-extended_1.webp.js';
+import { imagesBackgroundBgColoredExtended1LandscapeWEBP } from '../../media/images_Background_Bg-colored-extended_1_landscape.webp.js';
 import { imagesBackgroundBgColoredWhiteExtended1WEBP } from '../../media/images_Background_Bg-colored-white-extended_1.webp.js';
 import { imagesBackgroundBgColoredWhiteExtended1LandscapeWEBP } from '../../media/images_Background_Bg-colored-white-extended_1_landscape.webp.js';
 import { imagesBlueCointainerWEBP } from '../../media/images_blue-cointainer.webp.js';

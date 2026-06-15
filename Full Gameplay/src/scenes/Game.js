@@ -17,6 +17,12 @@ const PORTRAIT_DRAGGABLE_STICKER_SCALE = 0.92;
 const LANDSCAPE_DRAGGABLE_STICKER_SCALE = 1.2;
 const PORTRAIT_DRAGGABLE_BADGE_SCALE = 2.9;
 const LANDSCAPE_DRAGGABLE_BADGE_SCALE = 2.1;
+const TARGET_HINT_TINT = 0x555555;
+const TARGET_HINT_ALPHA = 0.72;
+const TARGET_HIGHLIGHT_ALPHA = 1;
+const INITIAL_GUIDANCE_BACKDROP_COLOR = 0x777777;
+const INITIAL_GUIDANCE_OVERLAY_ALPHA = 0.36;
+const INITIAL_GUIDED_STICKER_ID = 7;
 
 const TARGET_LAYOUT = {
   1: { x: 0.4, y: 0.49, size: 0.15, depth: 8, numX: 0, numY: 0, landscapeX: 0.43, landscapeY: 0.46, landscapeSize: 0.30  },
@@ -57,7 +63,7 @@ const TARGET_LAYOUT = {
   36: { x: 0.43, y: 0.71, size: 0.23, depth: 13, numX: 0, numY: 0, landscapeX: 0.48, landscapeY: 0.75, landscapeSize: 0.43 },
   37: { x: 0.325, y: 0.43, size: 0.25, depth: 7, numX: 0, numY: 0, landscapeX: 0.39, landscapeY: 0.42, landscapeSize: 0.46 },
   38: { x: 0.90, y: 0.355, size: 0.13, depth: 10, numX: 0, numY: 0, landscapeX: 0.85, landscapeY: 0.38, landscapeSize: 0.26 },
-  39: { x: 0.77, y: 0.72, size: 0.17, depth: 13, numX: 0, numY: 0, landscapeX: 0.75, landscapeY: 0.77, landscapeSize: 0.30 },
+  39: { x: 0.77, y: 0.72, size: 0.17, depth: 14, numX: 0, numY: 0, landscapeX: 0.75, landscapeY: 0.77, landscapeSize: 0.30 },
   40: { x: 0.15, y: 0.68, size: 0.20, depth: 25, numX: 0, numY: 0, landscapeX: 0.18, landscapeY: 0.75, landscapeSize: 0.40 },
   41: { x: 0.48, y: 0.38, size: 0.18, depth: 11, numX: 0, numY: 0, landscapeX: 0.50, landscapeY: 0.38, landscapeSize: 0.32 },
   42: { x: 0.58, y: 0.05, size: 0.18, depth: 10, numX: 0, numY: -20, allowTopPlacement: true, landscapeX: 0.57, landscapeY: 0.05, landscapeSize: 0.31 },
@@ -140,35 +146,7 @@ export class Game extends Phaser.Scene {
   }
 
   applyHandCursor() {
-    const handImage = this.textures.get("handIcon")?.getSourceImage?.();
-    if (!handImage) {
-      return;
-    }
-
-    const cursorSize = 64;
-    const canvas = document.createElement("canvas");
-    canvas.width = cursorSize;
-    canvas.height = cursorSize;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) {
-      return;
-    }
-
-    const sourceWidth = handImage.naturalWidth || handImage.width || cursorSize;
-    const sourceHeight = handImage.naturalHeight || handImage.height || cursorSize;
-    const scale = Math.min(cursorSize / sourceWidth, cursorSize / sourceHeight);
-    const drawWidth = sourceWidth * scale;
-    const drawHeight = sourceHeight * scale;
-    ctx.drawImage(
-      handImage,
-      (cursorSize - drawWidth) * 0.5,
-      (cursorSize - drawHeight) * 0.5,
-      drawWidth,
-      drawHeight,
-    );
-
-    const cursorUrl = canvas.toDataURL("image/png");
-    this.handCursor = "none";
+    this.handCursor = "default";
     this.input.setDefaultCursor(this.handCursor);
     document.documentElement.style.cursor = this.handCursor;
     document.body.style.cursor = this.handCursor;
@@ -178,44 +156,10 @@ export class Game extends Phaser.Scene {
     if (this.game?.canvas?.parentElement?.style) {
       this.game.canvas.parentElement.style.cursor = this.handCursor;
     }
-    if (!this.handCursorStyle) {
-      this.handCursorStyle = document.createElement("style");
-      document.head.appendChild(this.handCursorStyle);
-    }
-    this.handCursorStyle.textContent = `
-      *,
-      html,
-      body,
-      #app,
-      #app *,
-      #ad-container,
-      #ad-container *,
-      canvas {
-        cursor: ${this.handCursor} !important;
-      }
-`;
-    if (!this.handCursorOverlay) {
-      this.handCursorOverlay = document.createElement("div");
-      this.handCursorOverlay.setAttribute("aria-hidden", "true");
-      document.body.appendChild(this.handCursorOverlay);
-      window.addEventListener("pointermove", (event) => {
-        if (!this.handCursorOverlay) {
-          return;
-        }
-        this.handCursorOverlay.style.transform = `translate(${event.clientX - 18}px, ${event.clientY - 12}px)`;
-      }, { passive: true });
-    }
-    this.handCursorOverlay.style.cssText = `
-      position: fixed;
-      left: 0;
-      top: 0;
-      width: ${cursorSize}px;
-      height: ${cursorSize}px;
-      pointer-events: none;
-      z-index: 2147483647;
-      background: url("${cursorUrl}") center / contain no-repeat;
-      transform: translate(-100px, -100px);
-    `;
+    this.handCursorStyle?.remove();
+    this.handCursorStyle = null;
+    this.handCursorOverlay?.remove();
+    this.handCursorOverlay = null;
   }
 
   create() {
@@ -230,12 +174,15 @@ export class Game extends Phaser.Scene {
 
     this.batchIndex = 0;
     this.completedCount = 0;
+    this.hasPlacedInitialGuidedSticker = false;
+    this.stickerQueue = this.createStickerQueue();
     this.currentBatch = [];
     this.targetNodes = new Map();
     this.draggableNodes = new Map();
     this.placedNodes = [];
     this.motionGhosts = [];
     this.isDragging = false;
+    this.isLaunchingEndScene = false;
 
     this.background = this.add
       .image(0, 0, "backgroundBgColoredWhiteExtended1")
@@ -291,6 +238,7 @@ export class Game extends Phaser.Scene {
       this.pauseHtmlAudio(this.htmlCorrectSfx, true);
       this.pauseHtmlAudio(this.htmlWrongSfx, true);
       this.pauseHtmlAudio(this.htmlFinishedSfx, true);
+      this.dismissInitialGuidance();
 
       if (this.onViewportLayoutChange) {
         window.removeEventListener("resize", this.onViewportLayoutChange);
@@ -307,11 +255,12 @@ export class Game extends Phaser.Scene {
 
     this.applyResponsiveLayout(this.scale.gameSize);
     this.showNextBatch();
+    this.startInitialGuidance();
   }
 
   showNextBatch() {
     this.clearBatchNodes();
-    this.currentBatch = STICKERS.slice(this.batchIndex, this.batchIndex + BATCH_SIZE);
+    this.currentBatch = this.stickerQueue.slice(this.batchIndex, this.batchIndex + BATCH_SIZE);
 
     if (!this.currentBatch.length) {
       this.finishGame();
@@ -330,6 +279,11 @@ export class Game extends Phaser.Scene {
     });
 
     this.layoutGameObjects();
+    if (this.initialGuidanceActive) {
+      this.layoutInitialGuidanceOverlay();
+    }
+    this.startCurrentBatchTargetPulses();
+    this.updateDraggableLocks();
     this.resetIdleGuide();
   }
 
@@ -362,6 +316,151 @@ export class Game extends Phaser.Scene {
     return container;
   }
 
+  startInitialGuidance() {
+    if (this.initialGuidanceDismissed || this.initialGuidanceActive) {
+      return;
+    }
+
+    this.initialGuidanceActive = true;
+    if (!this.initialGuidanceBackdrop) {
+      this.initialGuidanceBackdrop = this.add
+        .rectangle(0, 0, 1, 1, INITIAL_GUIDANCE_BACKDROP_COLOR, 1)
+        .setOrigin(0)
+        .setDepth(-20);
+    }
+    if (!this.initialGuidanceOverlay) {
+      this.initialGuidanceOverlay = this.add
+        .rectangle(0, 0, 1, 1, 0x000000, INITIAL_GUIDANCE_OVERLAY_ALPHA)
+        .setOrigin(0)
+        .setDepth(80);
+    }
+    this.layoutInitialGuidanceOverlay();
+
+    this.background?.setTint(0x777777);
+    this.tray?.setTint(0x445566).setAlpha(0.92);
+    const guidanceStickerIds = new Set(this.currentBatch.map((sticker) => sticker.id));
+    const highlightedStickerId = this.getInitialGuidanceStickerId();
+    this.draggableNodes.forEach((draggable) => {
+      if (draggable.sticker.id === highlightedStickerId) {
+        draggable.image?.setTexture(draggable.sticker.coloredKey).clearTint().setAlpha(1);
+        this.fitDraggableImageToLayoutFrame(draggable);
+      } else {
+        draggable.image?.setTint(0x777777).setAlpha(0.68);
+      }
+    });
+    this.targetNodes.forEach((target) => {
+      if (!guidanceStickerIds.has(target.sticker.id) || target.isPlaced) {
+        target.setVisible(false);
+        return;
+      }
+      target.setVisible(true);
+      this.stopTargetHintPulse(target);
+      if (target.sticker.id === highlightedStickerId) {
+        target.isGuidanceHighlight = true;
+        target.outline.clearTint().setAlpha(TARGET_HIGHLIGHT_ALPHA);
+        target.number.setAlpha(1);
+      } else {
+        target.isGuidanceHighlight = false;
+        target.outline.setTint(TARGET_HINT_TINT).setAlpha(TARGET_HINT_ALPHA);
+        target.number.setAlpha(0.72);
+      }
+      this.startTargetHintPulse(target);
+    });
+  }
+
+  getInitialGuidanceStickerId() {
+    return INITIAL_GUIDED_STICKER_ID;
+  }
+
+  dismissInitialGuidance() {
+    if (!this.initialGuidanceActive) {
+      return;
+    }
+
+    this.initialGuidanceActive = false;
+    this.initialGuidanceDismissed = true;
+    this.initialGuidanceBackdrop?.destroy();
+    this.initialGuidanceBackdrop = null;
+    this.initialGuidanceOverlay?.destroy();
+    this.initialGuidanceOverlay = null;
+
+    this.background?.clearTint();
+    this.tray?.clearTint().setAlpha(1);
+    this.draggableNodes.forEach((draggable) => {
+      draggable.image?.setTexture(draggable.sticker.outlineKey).setScale(1).clearTint().setAlpha(1);
+    });
+    this.updateDraggableLocks();
+    this.targetNodes.forEach((target) => {
+      this.stopTargetHintPulse(target);
+      target.isGuidanceHighlight = false;
+      target.isBatchHintPulse = false;
+      target.outline.clearTint().setAlpha(1);
+      target.number.setAlpha(1);
+      const isCurrentTarget = this.currentBatch.some((sticker) => sticker.id === target.sticker.id);
+      target.setVisible(isCurrentTarget && !target.isPlaced);
+    });
+    this.startCurrentBatchTargetPulses();
+  }
+
+  layoutInitialGuidanceOverlay() {
+    if (!this.initialGuidanceOverlay && !this.initialGuidanceBackdrop) {
+      return;
+    }
+
+    const width = Math.max(this.scale.gameSize?.width || this.scale.width, 1);
+    const height = Math.max(this.scale.gameSize?.height || this.scale.height, 1);
+    this.initialGuidanceBackdrop?.setPosition(0, 0).setSize(width, height);
+    this.initialGuidanceOverlay?.setPosition(0, 0).setSize(width, height);
+  }
+
+  startTargetHintPulse(target) {
+    if (!target?.outline || target.hintPulseTween) {
+      return;
+    }
+
+    const pulseAlpha = target.isGuidanceHighlight || target.isBatchHintPulse
+      ? TARGET_HIGHLIGHT_ALPHA
+      : TARGET_HINT_ALPHA;
+    target.hintPulseTween = this.tweens.add({
+      targets: target.outline,
+      scale: { from: 0.98, to: 1.1 },
+      alpha: { from: pulseAlpha * 0.72, to: pulseAlpha },
+      duration: 780,
+      ease: "Sine.InOut",
+      yoyo: true,
+      repeat: -1,
+      delay: (target.sticker.id % 5) * 70,
+    });
+  }
+
+  stopTargetHintPulse(target) {
+    if (target?.hintPulseTween) {
+      target.hintPulseTween.stop();
+      target.hintPulseTween.remove();
+      target.hintPulseTween = null;
+    }
+    target?.outline?.setScale(1);
+  }
+
+  startCurrentBatchTargetPulses() {
+    if (this.initialGuidanceActive) {
+      return;
+    }
+
+    this.currentBatch.forEach((sticker) => {
+      const target = this.targetNodes.get(sticker.id);
+      if (!target || target.isPlaced) {
+        return;
+      }
+
+      target.isBatchHintPulse = true;
+      target.isGuidanceHighlight = false;
+      target.outline.clearTint().setAlpha(1);
+      target.number.setAlpha(1);
+      this.startTargetHintPulse(target);
+    });
+  }
+
   createAllTargets() {
     STICKERS.forEach((sticker) => {
       if (!this.targetNodes.has(sticker.id)) {
@@ -391,6 +490,8 @@ export class Game extends Phaser.Scene {
     container.inputTarget = image;
     container.badgeCircle = badgeCircle;
     container.badgeText = badgeText;
+    container.layoutSourceWidth = image.width;
+    container.layoutSourceHeight = image.height;
     container.isPlaced = false;
     container.homeX = 0;
     container.homeY = 0;
@@ -399,8 +500,68 @@ export class Game extends Phaser.Scene {
     image.sticker = sticker;
     image.dragContainer = container;
     image.setInteractive({ cursor: this.handCursor || "pointer" });
+    image.on("pointerdown", () => {
+      if (sticker.id === INITIAL_GUIDED_STICKER_ID) {
+        this.dismissInitialGuidance();
+        this.unlockInitialGuidedStickerGate();
+      }
+    });
     this.input.setDraggable(image);
     return container;
+  }
+
+  fitDraggableImageToLayoutFrame(draggable) {
+    if (!draggable?.image) {
+      return;
+    }
+
+    const sourceWidth = Math.max(draggable.image.width, 1);
+    const sourceHeight = Math.max(draggable.image.height, 1);
+    const frameWidth = Math.max(draggable.layoutSourceWidth || sourceWidth, 1);
+    const frameHeight = Math.max(draggable.layoutSourceHeight || sourceHeight, 1);
+    const imageScale = Math.min(frameWidth / sourceWidth, frameHeight / sourceHeight, 1);
+    draggable.image.setScale(imageScale);
+  }
+
+  isDraggableLocked(draggable) {
+    return !this.hasPlacedInitialGuidedSticker && draggable?.sticker?.id !== INITIAL_GUIDED_STICKER_ID;
+  }
+
+  unlockInitialGuidedStickerGate() {
+    if (this.hasPlacedInitialGuidedSticker) {
+      return;
+    }
+
+    this.hasPlacedInitialGuidedSticker = true;
+    this.updateDraggableLocks();
+  }
+
+  createStickerQueue() {
+    const guidedSticker = STICKERS.find((sticker) => sticker.id === INITIAL_GUIDED_STICKER_ID);
+    const shuffledStickers = STICKERS.filter((sticker) => sticker.id !== INITIAL_GUIDED_STICKER_ID);
+    Phaser.Utils.Array.Shuffle(shuffledStickers);
+
+    if (!guidedSticker) {
+      return shuffledStickers;
+    }
+
+    const firstBatch = [...shuffledStickers.splice(0, BATCH_SIZE - 1), guidedSticker];
+    return [...firstBatch, ...shuffledStickers];
+  }
+
+  updateDraggableLocks() {
+    this.draggableNodes.forEach((draggable) => {
+      if (!draggable?.inputTarget || draggable.isPlaced) {
+        return;
+      }
+
+      if (this.isDraggableLocked(draggable)) {
+        draggable.inputTarget.disableInteractive();
+      } else {
+        draggable.inputTarget.setInteractive({ cursor: this.handCursor || "default" });
+        this.input.setDraggable(draggable.inputTarget);
+      }
+    });
   }
 
   clearBatchNodes() {
@@ -488,7 +649,11 @@ export class Game extends Phaser.Scene {
     const viewportAspect = viewportWidth / viewportHeight;
     const isLandscape = viewportWidth > viewportHeight;
 
-    this.applyBackgroundLayout(width, height, isLandscape, viewportAspect);
+    if (this.isLaunchingEndScene) {
+      this.applyEndSceneBackgroundLayout(width, height, isLandscape);
+    } else {
+      this.applyBackgroundLayout(width, height, isLandscape, viewportAspect);
+    }
     this.currentLayout = this.computeLayout(width, height, isLandscape);
     this.layoutGameObjects();
     this.resetIdleGuide();
@@ -699,8 +864,8 @@ export class Game extends Phaser.Scene {
   layoutDraggableNode(draggable, x, y) {
     const maxWidth = this.currentLayout.playWidth * 0.31;
     const maxHeight = this.currentLayout.trayHeight * (this.currentLayout.isLandscape ? 0.68 : 0.85);
-    const sourceWidth = Math.max(draggable.image.width, 1);
-    const sourceHeight = Math.max(draggable.image.height, 1);
+    const sourceWidth = Math.max(draggable.layoutSourceWidth || draggable.image.width, 1);
+    const sourceHeight = Math.max(draggable.layoutSourceHeight || draggable.image.height, 1);
     const scaleMultiplier = this.currentLayout.isLandscape
       ? LANDSCAPE_DRAGGABLE_STICKER_SCALE
       : PORTRAIT_DRAGGABLE_STICKER_SCALE;
@@ -723,7 +888,7 @@ export class Game extends Phaser.Scene {
     draggable.homeY = safeY;
     draggable.baseScale = scale;
     draggable.setPosition(safeX, safeY).setScale(scale);
-    const badgeX = sourceWidth * 0.25;
+    const badgeX = sourceWidth * 0.30;
     const badgeY = -sourceHeight * 0.28;
     const badgeTargetScale = this.currentLayout.isLandscape
       ? LANDSCAPE_DRAGGABLE_BADGE_SCALE
@@ -746,38 +911,39 @@ export class Game extends Phaser.Scene {
 
   handleDragStart(_pointer, gameObject) {
     const draggable = this.resolveDraggableNode(gameObject);
-    if (!draggable?.sticker || draggable.isPlaced) {
+    if (!draggable?.sticker || draggable.isPlaced || this.isDraggableLocked(draggable)) {
       return;
     }
 
+    this.dismissInitialGuidance();
+    if (draggable.sticker.id === INITIAL_GUIDED_STICKER_ID) {
+      this.unlockInitialGuidedStickerGate();
+    }
     this.clearIdleGuide();
     this.startAudioOnFirstInteraction();
     this.isDragging = true;
     draggable.isDragging = true;
     draggable.setDepth(220);
     draggable.setScale(draggable.baseScale * 1.08);
-    this.createMotionGhosts(draggable);
   }
 
   handleDrag(pointer, gameObject) {
     const draggable = this.resolveDraggableNode(gameObject);
-    if (!draggable?.sticker || draggable.isPlaced) {
+    if (!draggable?.sticker || draggable.isPlaced || this.isDraggableLocked(draggable)) {
       return;
     }
 
     draggable.setPosition(pointer.x, pointer.y);
-    this.updateMotionGhosts(draggable);
   }
 
   handleDragEnd(_pointer, gameObject) {
     const draggable = this.resolveDraggableNode(gameObject);
-    if (!draggable?.sticker || draggable.isPlaced) {
+    if (!draggable?.sticker || draggable.isPlaced || this.isDraggableLocked(draggable)) {
       return;
     }
 
     this.isDragging = false;
     draggable.isDragging = false;
-    this.fadeMotionGhosts();
 
     const target = this.targetNodes.get(draggable.sticker.id);
     const distance = target
@@ -797,7 +963,10 @@ export class Game extends Phaser.Scene {
       scale: draggable.baseScale,
       duration: 260,
       ease: "Back.Out",
-      onComplete: () => this.resetIdleGuide(),
+      onComplete: () => {
+        this.updateDraggableLocks();
+        this.resetIdleGuide();
+      },
     });
   }
 
@@ -805,6 +974,12 @@ export class Game extends Phaser.Scene {
     draggable.isPlaced = true;
     draggable.inputTarget?.disableInteractive();
     target.isPlaced = true;
+    if (draggable.sticker.id === INITIAL_GUIDED_STICKER_ID) {
+      this.hasPlacedInitialGuidedSticker = true;
+      this.updateDraggableLocks();
+    }
+    this.stopTargetHintPulse(target);
+    target.isBatchHintPulse = false;
     target.setVisible(false);
 
     this.playCorrectSound();
@@ -879,6 +1054,224 @@ export class Game extends Phaser.Scene {
       maxHeight / Math.max(image.height, 1),
       target.dropScale * 1.2,
     );
+  }
+
+  revealAllStickersForEndScene(onComplete = null) {
+    this.clearIdleGuide();
+    this.targetNodes.forEach((target) => {
+      this.stopTargetHintPulse(target);
+      target.setVisible(false);
+    });
+    this.draggableNodes.forEach((draggable) => draggable.setVisible(false));
+
+    const placedById = new Map();
+    this.placedNodes.forEach((placed) => {
+      if (!placedById.has(placed.stickerId)) {
+        placedById.set(placed.stickerId, placed);
+      }
+      this.tweens.killTweensOf(placed);
+      placed.setVisible(false);
+    });
+
+    const revealNodes = [];
+    STICKERS.forEach((sticker) => {
+      const target = this.targetNodes.get(sticker.id);
+      if (!target) {
+        return;
+      }
+
+      let placed = placedById.get(sticker.id);
+      if (!placed) {
+        const targetLayout = TARGET_LAYOUT[sticker.id];
+        const depth = targetLayout ? targetLayout.depth : 4;
+        placed = this.add
+          .image(target.dropX, target.dropY, sticker.coloredKey)
+          .setOrigin(0.5)
+          .setDepth(depth);
+        placed.stickerId = sticker.id;
+        this.placedNodes.push(placed);
+      }
+      revealNodes.push(placed);
+    });
+
+    this.layoutPlacedImages();
+    revealNodes.forEach((placed, index) => {
+      const finalScale = placed.scale;
+      placed
+        .setVisible(true)
+        .setAlpha(0)
+        .setScale(finalScale * 0.2);
+      this.tweens.add({
+        targets: placed,
+        alpha: 1,
+        scale: finalScale,
+        delay: index * 34,
+        duration: 260,
+        ease: "Back.Out",
+      });
+    });
+
+    if (typeof onComplete === "function") {
+      this.time.delayedCall(revealNodes.length * 34 + 320, onComplete);
+    }
+  }
+
+  fadeBackgroundToEndScene(onComplete = null) {
+    const viewportWidth = Math.max(Math.round(window.visualViewport?.width || window.innerWidth || this.scale.width), 1);
+    const viewportHeight = Math.max(Math.round(window.visualViewport?.height || window.innerHeight || this.scale.height), 1);
+    const isLandscape = viewportWidth > viewportHeight;
+    const backgroundKey = "backgroundBgColoredExtended1";
+    const layout = this.getEndSceneBackgroundLayout(backgroundKey, viewportWidth, viewportHeight, isLandscape);
+    this.showEndSceneBacking(layout);
+
+    if (!this.background || this.background.texture?.key === backgroundKey) {
+      if (layout) {
+        this.background
+          .setPosition(layout.x, layout.y)
+          .setScale(layout.scale)
+          .setDepth(layout.imageDepth);
+        this.backgroundBounds = layout.bounds;
+      }
+      if (typeof onComplete === "function") {
+        onComplete();
+      }
+      return;
+    }
+
+    const coloredBackground = this.add
+      .image(layout?.x ?? this.background.x, layout?.y ?? this.background.y, backgroundKey)
+      .setOrigin(this.background.originX, this.background.originY)
+      .setDepth(layout?.imageDepth ?? this.background.depth + 1)
+      .setScale(layout?.scale ?? this.background.scaleX, layout?.scale ?? this.background.scaleY)
+      .setAlpha(0);
+
+    this.tweens.add({
+      targets: coloredBackground,
+      alpha: 1,
+      duration: 460,
+      ease: "Sine.Out",
+      onComplete: () => {
+        this.background
+          .setTexture(backgroundKey)
+          .setPosition(coloredBackground.x, coloredBackground.y)
+          .setScale(coloredBackground.scaleX, coloredBackground.scaleY)
+          .setDepth(coloredBackground.depth);
+        if (layout) {
+          this.backgroundBounds = layout.bounds;
+        }
+        coloredBackground.destroy();
+        if (typeof onComplete === "function") {
+          onComplete();
+        }
+      },
+    });
+  }
+
+  applyEndSceneBackgroundLayout(width, height, isLandscape) {
+    const backgroundKey = "backgroundBgColoredExtended1";
+    const layout = this.getEndSceneBackgroundLayout(backgroundKey, width, height, isLandscape);
+    this.showEndSceneBacking(layout);
+    this.wallLine?.setVisible(false);
+
+    if (!this.background || !layout) {
+      return;
+    }
+
+    if (this.background.texture?.key !== backgroundKey) {
+      this.background.setTexture(backgroundKey);
+    }
+
+    this.background
+      .setPosition(layout.x, layout.y)
+      .setScale(layout.scale)
+      .setDepth(layout.imageDepth);
+    this.backgroundBounds = layout.bounds;
+  }
+
+  getEndSceneBackgroundLayout(backgroundKey, width, height, isLandscape) {
+    const texture = this.textures.get(backgroundKey);
+    const source = texture?.getSourceImage?.();
+    const sourceWidth = Math.max(source?.width || this.background?.width || 1, 1);
+    const sourceHeight = Math.max(source?.height || this.background?.height || 1, 1);
+    const scale = isLandscape
+      ? height / sourceHeight
+      : Math.min(width / sourceWidth, height / sourceHeight);
+    const x = width * 0.5;
+    const y = isLandscape
+      ? height * 0.5 + height * LANDSCAPE_BACKGROUND_TOP_OFFSET
+      : (sourceHeight * scale) * 0.5;
+    const imageDepth = -8;
+    const top = y - sourceHeight * scale * 0.5;
+    const wallY = top + sourceHeight * BACKGROUND_WALL_Y_RATIO * scale;
+    const bounds = {
+      x: x - sourceWidth * scale * 0.5,
+      y: top,
+      width: sourceWidth * scale,
+      height: sourceHeight * scale,
+    };
+
+    return { x, y, scale, width, height, wallY, imageDepth, bounds };
+  }
+
+  showEndSceneBacking(layout) {
+    if (!layout) {
+      this.endSceneWallFill?.setVisible(false);
+      this.endSceneFloorFill?.setVisible(false);
+      this.endSceneWallLine?.setVisible(false);
+      return;
+    }
+
+    if (!this.endSceneWallFill) {
+      this.endSceneWallFill = this.add.rectangle(0, 0, 1, 1, 0xfadbf1, 1).setOrigin(0, 0).setDepth(-12);
+      this.endSceneFloorFill = this.add.rectangle(0, 0, 1, 1, 0xf8e6ba, 1).setOrigin(0, 0).setDepth(-12);
+      this.endSceneWallLine = this.add.rectangle(0, 0, 1, 0.5, 0x584439, 1).setOrigin(0, 0.5).setDepth(-9);
+    }
+
+    const wallY = Phaser.Math.Clamp(layout.wallY, 0, layout.height);
+    this.endSceneWallFill
+      .setVisible(true)
+      .setPosition(0, 0)
+      .setSize(layout.width, wallY);
+    this.endSceneFloorFill
+      .setVisible(true)
+      .setPosition(0, wallY)
+      .setSize(layout.width, Math.max(layout.height - wallY, 1));
+    this.endSceneWallLine
+      .setVisible(layout.width > layout.height)
+      .setPosition(0, wallY)
+      .setSize(layout.width, 1);
+  }
+
+  showEndSceneTrayReplacement() {
+    if (!this.currentLayout) {
+      return;
+    }
+
+    if (!this.endSceneTrayReplacement) {
+      this.endSceneTrayReplacement = this.add
+        .rectangle(0, 0, 1, 1, 0xf8e6ba, 1)
+        .setOrigin(0.5)
+        .setDepth((this.background?.depth ?? -10) + 1);
+    }
+
+    this.endSceneTrayReplacement
+      .setVisible(true)
+      .setPosition(this.currentLayout.board.x + this.currentLayout.board.width * 0.5, this.currentLayout.trayY)
+      .setSize(this.currentLayout.board.width, this.currentLayout.trayHeight);
+  }
+
+  launchEndSceneAfterStickerReveal() {
+    if (this.isLaunchingEndScene) {
+      return;
+    }
+
+    this.isLaunchingEndScene = true;
+    this.tray?.setVisible(false);
+    this.showEndSceneTrayReplacement();
+    this.fadeBackgroundToEndScene(() => {
+      this.scene.launch("EndScene");
+      this.scene.pause();
+    });
   }
 
   createMotionGhosts(draggable) {
@@ -1255,15 +1648,13 @@ export class Game extends Phaser.Scene {
   finishGame() {
     this.clearIdleGuide();
     if (this.background) {
-      this.background.setTexture("backgroundBgColoredExtended1");
       this.applyResponsiveLayout(this.scale.gameSize);
     }
     this.playBackgroundCompleteBurst();
     this.time.delayedCall(1050, () => {
       this.pauseBGMSound();
       this.playFinishedSound();
-      this.scene.launch("EndScene");
-      this.scene.pause();
+      this.launchEndSceneAfterStickerReveal();
     });
   }
 
