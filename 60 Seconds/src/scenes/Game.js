@@ -26,54 +26,54 @@ const INITIAL_GUIDED_STICKER_ID = 7;
 
 const TARGET_LAYOUT = {
   1: { x: 0.4, y: 0.49, size: 0.15, depth: 8, numX: 0, numY: 0, landscapeX: 0.43, landscapeY: 0.46, landscapeSize: 0.30  },
-  2: { x: 0.65, y: 0.61, size: 0.15, depth: 10, numX: 0, numY: 0, landscapeX: 0.615, landscapeY: 0.58, landscapeSize: 0.30  },
-  3: { x: 0.28, y: 0.705, size: 0.15, depth: 16, numX: 0, numY: 0, landscapeX: 0.3, landscapeY: 0.69, landscapeSize: 0.32 },
-  4: { x: 0.15, y: 0.445, size: 0.16, depth: 12, numX: 0, numY: 0, tabletPortraitX: 0.10, landscapeX: 0.24, landscapeY: 0.425, landscapeSize: 0.25 },
-  5: { x: 0.42, y: 0.13, size: 0.11, depth: 10, numX: 0, numY: 0, landscapeX: 0.42, landscapeY: 0.14, landscapeSize: 0.22 },
+  2: { x: 0.65, y: 0.64, size: 0.15, depth: 10, numX: 0, numY: 0, landscapeX: 0.615, landscapeY: 0.58, landscapeSize: 0.30  },
+  3: { x: 0.24, y: 0.705, size: 0.165, depth: 10, numX: 0, numY: 0, landscapeX: 0.3, landscapeY: 0.69, landscapeSize: 0.32 },
+  4: { x: 0.12, y: 0.44, size: 0.13, depth: 12, numX: 0, numY: 0, tabletPortraitX: 0.1, landscapeX: 0.24, landscapeY: 0.425, landscapeSize: 0.25 },
+  5: { x: 0.42, y: 0.145, size: 0.10, depth: 10, numX: 0, numY: 0, landscapeX: 0.42, landscapeY: 0.14, landscapeSize: 0.22 },
   6: { x: 0.78, y: 0.05, size: 0.07, depth: 12, numX: 0, numY: 30, allowTopPlacement: true, tabletPortraitY: 0.05, landscapeX: 0.78, landscapeY: 0.055, landscapeSize: 0.14  },
-  7: { x: 0.78, y: 0.42, size: 0.20, depth: 10, numX: -20, numY: -24, landscapeX: 0.72, landscapeY: 0.42, landscapeSize: 0.38  },
-  8: { x: 0.52, y: 0.62, size: 0.12, depth: 12, numX: 0, numY: 50, landscapeX: 0.52, landscapeY: 0.57, landscapeSize: 0.23 },
-  9: { x: 0.87, y: 0.68, size: 0.16, depth: 12, numX: 0, numY: 0, landscapeX: 0.85, landscapeY: 0.68, landscapeSize: 0.32 },
-  10: { x: 0.10, y: 0.49, size: 0.25, depth: 10, numX: 2, numY: 2, landscapeX: 0.25, landscapeY: 0.46, landscapeSize: 0.35 },
+  7: { x: 0.76, y: 0.41, size: 0.20, depth: 10, numX: -20, numY: -24, landscapeX: 0.72, landscapeY: 0.42, landscapeSize: 0.38  },
+  8: { x: 0.5, y: 0.62, size: 0.13, depth: 12, numX: 0, numY: 50, landscapeX: 0.52, landscapeY: 0.57, landscapeSize: 0.23 },
+  9: { x: 0.87, y: 0.68, size: 0.18, depth: 15, numX: 0, numY: 0, landscapeX: 0.85, landscapeY: 0.68, landscapeSize: 0.32 },
+  10: { x: 0.135, y: 0.49, size: 0.25, depth: 10, numX: 2, numY: 2, allowLeftPlacement: true, landscapeX: 0.25, landscapeY: 0.46, landscapeSize: 0.35 },
   11: { x: 0.34, y: 0.25, size: 0.15, depth: 10, numX: 0, numY: 0, landscapeX: 0.36, landscapeY: 0.25, landscapeSize: 0.32 },
   12: { x: 0.7, y: 0.050, size: 0.13, depth: 10, numX: 0, numY: 40, allowTopPlacement: true, landscapeX: 0.69, landscapeY: 0.05, landscapeSize: 0.28 },
-  13: { x: 0.82, y: 0.38, size: 0.12, depth: 12, numX: 0, numY: 0, landscapeX: 0.755, landscapeY: 0.385, landscapeSize: 0.22 },
-  14: { x: 0.55, y: 0.55, size: 0.52, depth: 2, numX: 110, numY: 50, landscapeX: 0.52, landscapeY: 0.52, landscapeSize: 0.90 },
-  15: { x: 0.05, y: 0.53, size: 0.15, depth: 10, numX: 0, numY: 0, allowLeftPlacement: true, landscapeX: 0.18, landscapeY: 0.495, landscapeSize: 0.30 },
-  16: { x: 0.37, y: 0.35, size: 0.13, depth: 10, numX: 0, numY: 0, landscapeX: 0.40, landscapeY: 0.35, landscapeSize: 0.28 },
+  13: { x: 0.8, y: 0.37, size: 0.13, depth: 12, numX: 0, numY: 0, landscapeX: 0.755, landscapeY: 0.385, landscapeSize: 0.22 },
+  14: { x: 0.55, y: 0.55, size: 0.55, depth: 2, numX: 110, numY: 50, landscapeX: 0.52, landscapeY: 0.52, landscapeSize: 0.90 },
+  15: { x: 0.05, y: 0.53, size: 0.15, depth: 16, numX: 0, numY: 0, allowLeftPlacement: true, landscapeX: 0.18, landscapeY: 0.495, landscapeSize: 0.30 },
+  16: { x: 0.37, y: 0.35, size: 0.13, depth: 14, numX: 0, numY: 0, landscapeX: 0.40, landscapeY: 0.35, landscapeSize: 0.28 },
   17: { x: 0.42, y: 0.05, size: 0.12, depth: 10, numX: 0, numY: 0, allowTopPlacement: true, landscapeX: 0.42, landscapeY: 0.05, landscapeSize: 0.25 },
   18: { x: 0.64, y: 0.25, size: 0.19, depth: 10, numX: 0, numY: 0, landscapeX: 0.64, landscapeY: 0.255, landscapeSize: 0.32 },
-  19: { x: 0.70, y: 0.49, size: 0.16, depth: 12, numX: 0, numY: 0, landscapeX: 0.62, landscapeY: 0.48, landscapeSize: 0.26 },
-  20: { x: 0.62, y: 0.72, size: 0.16, depth: 13, numX: 0, numY: 0, landscapeX: 0.62, landscapeY: 0.76, landscapeSize: 0.30 },
+  19: { x: 0.68, y: 0.50, size: 0.16, depth: 12, numX: 0, numY: 0, landscapeX: 0.62, landscapeY: 0.48, landscapeSize: 0.26 },
+  20: { x: 0.57, y: 0.72, size: 0.16, depth: 13, numX: 0, numY: 0, landscapeX: 0.62, landscapeY: 0.76, landscapeSize: 0.30 },
   21: { x: 0.21, y: 0.585, size: 0.14, depth: 24, numX: 0, numY: 0, landscapeX: 0.25, landscapeY: 0.54, landscapeSize: 0.28 },
   22: { x: 0.125, y: 0.35, size: 0.11, depth: 12, numX: 0, numY: 0, landscapeX: 0.15, landscapeY: 0.345, landscapeSize: 0.22 },
-  23: { x: 0.69, y: 0.15, size: 0.08, depth: 10, numX: 0, numY: 0, landscapeX: 0.67, landscapeY: 0.15, landscapeSize: 0.175 },
-  24: { x: 0.55, y: 0.45, size: 0.10, depth: 12, numX: 0, numY: -20, landscapeX: 0.52, landscapeY: 0.42, landscapeSize: 0.18 },
-  25: { x: 0.79, y: 0.59, size: 0.14, depth: 13, numX: 0, numY: 0, landscapeX: 0.755, landscapeY: 0.56, landscapeSize: 0.28 },
+  23: { x: 0.67, y: 0.15, size: 0.09, depth: 10, numX: 0, numY: 0, landscapeX: 0.67, landscapeY: 0.15, landscapeSize: 0.175 },
+  24: { x: 0.54, y: 0.435, size: 0.10, depth: 12, numX: 0, numY: -20, landscapeX: 0.52, landscapeY: 0.42, landscapeSize: 0.18 },
+  25: { x: 0.79, y: 0.59, size: 0.14, depth: 14, numX: 0, numY: 0, landscapeX: 0.755, landscapeY: 0.56, landscapeSize: 0.28 },
   26: { x: 0.19, y: 0.25, size: 0.25, depth: 9, numX: 0, numY: 0, landscapeX: 0.195, landscapeY: 0.25, landscapeSize: 0.50 },
   27: { x: 0.83, y: 0.27, size: 0.15, depth: 10, numX: 0, numY: 0, landscapeX: 0.825, landscapeY: 0.27, landscapeSize: 0.32 },
-  28: { x: 0.57, y: 0.54, size: 0.09, depth: 11, numX: 0, numY: 0, landscapeX: 0.54, landscapeY: 0.50, landscapeSize: 0.18 },
-  29: { x: 0.29, y: 0.35, size: 0.23, depth: 9, numX: -70, numY: 0, landscapeX: 0.30, landscapeY: 0.35, landscapeSize: 0.45 },
-  30: { x: 0.55, y: 0.13, size: 0.10, depth: 10, numX: 0, numY: 0, landscapeX: 0.55, landscapeY: 0.13, landscapeSize: 0.24 },
-  31: { x: 0.79, y: 0.49, size: 0.15, depth: 12, numX: 0, numY: 0, landscapeX: 0.69, landscapeY: 0.465, landscapeSize: 0.325 },
-  32: { x: 0.35, y: 0.60, size: 0.15, depth: 12, numX: 0, numY: 0, landscapeX: 0.40, landscapeY: 0.57, landscapeSize: 0.28 },
+  28: { x: 0.57, y: 0.53, size: 0.1, depth: 11, numX: 0, numY: 0, landscapeX: 0.54, landscapeY: 0.50, landscapeSize: 0.18 },
+  29: { x: 0.295, y: 0.354, size: 0.23, depth: 13, numX: -70, numY: 0, landscapeX: 0.30, landscapeY: 0.35, landscapeSize: 0.45 },
+  30: { x: 0.55, y: 0.14, size: 0.10, depth: 10, numX: 0, numY: 0, landscapeX: 0.55, landscapeY: 0.13, landscapeSize: 0.24 },
+  31: { x: 0.76, y: 0.51, size: 0.17, depth: 13, numX: 0, numY: 0, landscapeX: 0.69, landscapeY: 0.465, landscapeSize: 0.325 },
+  32: { x: 0.365, y: 0.60, size: 0.16, depth: 12, numX: 0, numY: 0, landscapeX: 0.40, landscapeY: 0.57, landscapeSize: 0.28 },
   33: { x: 0.09, y: 0.30, size: 0.08, depth: 10, numX: 0, numY: 0, landscapeX: 0.10, landscapeY: 0.30, landscapeSize: 0.24 },
   34: { x: 0.84, y: 0.02, size: 0.12, depth: 10, numX: 0, numY: 40, allowTopPlacement: true, landscapeX: 0.84, landscapeY: 0.055, landscapeSize: 0.22 },
-  35: { x: 0.61, y: 0.36, size: 0.18, depth: 11, numX: 0, numY: 0, landscapeX: 0.60, landscapeY: 0.36, landscapeSize: 0.34 },
-  36: { x: 0.43, y: 0.71, size: 0.23, depth: 13, numX: 0, numY: 0, landscapeX: 0.48, landscapeY: 0.75, landscapeSize: 0.43 },
+  35: { x: 0.615, y: 0.36, size: 0.16, depth: 11, numX: 0, numY: 0, landscapeX: 0.60, landscapeY: 0.36, landscapeSize: 0.34 },
+  36: { x: 0.41, y: 0.74, size: 0.23, depth: 13, numX: 0, numY: 0, landscapeX: 0.48, landscapeY: 0.75, landscapeSize: 0.43 },
   37: { x: 0.325, y: 0.43, size: 0.25, depth: 7, numX: 0, numY: 0, landscapeX: 0.39, landscapeY: 0.42, landscapeSize: 0.46 },
-  38: { x: 0.90, y: 0.355, size: 0.13, depth: 10, numX: 0, numY: 0, landscapeX: 0.85, landscapeY: 0.38, landscapeSize: 0.26 },
-  39: { x: 0.77, y: 0.72, size: 0.17, depth: 14, numX: 0, numY: 0, landscapeX: 0.75, landscapeY: 0.77, landscapeSize: 0.30 },
-  40: { x: 0.15, y: 0.68, size: 0.20, depth: 25, numX: 0, numY: 0, landscapeX: 0.18, landscapeY: 0.75, landscapeSize: 0.40 },
-  41: { x: 0.48, y: 0.38, size: 0.18, depth: 11, numX: 0, numY: 0, landscapeX: 0.50, landscapeY: 0.38, landscapeSize: 0.32 },
+  38: { x: 0.92, y: 0.355, size: 0.145, depth: 11, numX: 0, numY: 0, allowRightPlacement: true, landscapeX: 0.85, landscapeY: 0.38, landscapeSize: 0.26 },
+  39: { x: 0.76, y: 0.72, size: 0.17, depth: 16, numX: 0, numY: 0, landscapeX: 0.75, landscapeY: 0.77, landscapeSize: 0.30 },
+  40: { x: 0.105, y: 0.71, size: 0.22, depth: 25, numX: 0, numY: 0, allowLeftPlacement: true, landscapeX: 0.18, landscapeY: 0.75, landscapeSize: 0.40 },
+  41: { x: 0.48, y: 0.38, size: 0.15, depth: 11, numX: 0, numY: 0, landscapeX: 0.50, landscapeY: 0.38, landscapeSize: 0.32 },
   42: { x: 0.58, y: 0.05, size: 0.18, depth: 10, numX: 0, numY: -20, allowTopPlacement: true, landscapeX: 0.57, landscapeY: 0.05, landscapeSize: 0.31 },
-  43: { x: 0.74, y: 0.37, size: 0.12, depth: 11, numX: 0, numY: 0, landscapeX: 0.68, landscapeY: 0.38, landscapeSize: 0.20 },
+  43: { x: 0.72, y: 0.36, size: 0.11, depth: 11, numX: 0, numY: 0, landscapeX: 0.68, landscapeY: 0.38, landscapeSize: 0.20 },
   44: { x: 0.24, y: 0.51, size: 0.16, depth: 20, numX: 0, numY: 0, landscapeX: 0.30, landscapeY: 0.55, landscapeSize: 0.30 },
-  45: { x: 0.82, y: 0.16, size: 0.15, depth: 9, numX: 0, numY: 0, landscapeX: 0.82, landscapeY: 0.16, landscapeSize: 0.28 },
-  46: { x: 0.68, y: 0.44, size: 0.15, depth: 11, numX: 0, numY: 0, landscapeX: 0.63, landscapeY: 0.43, landscapeSize: 0.28 },
+  45: { x: 0.8, y: 0.16, size: 0.15, depth: 9, numX: 0, numY: 0, landscapeX: 0.82, landscapeY: 0.16, landscapeSize: 0.28 },
+  46: { x: 0.66, y: 0.44, size: 0.15, depth: 12, numX: 0, numY: 0, landscapeX: 0.63, landscapeY: 0.43, landscapeSize: 0.28 },
   47: { x: 0.50, y: 0.265, size: 0.19, depth: 11, numX: 0, numY: 0, landscapeX: 0.50, landscapeY: 0.27, landscapeSize: 0.36   },
-  48: { x: 0.92, y: 0.49, size: 0.12, depth: 11, numX: 0, numY: 0, landscapeX: 0.87, landscapeY: 0.50, landscapeSize: 0.32 },
-  49: { x: 0.47, y: 0.56, size: 0.12, depth: 10, numX: 0, numY: -10, landscapeX: 0.47, landscapeY: 0.515, landscapeSize: 0.24 },
+  48: { x: 0.92, y: 0.49, size: 0.14, depth: 12, numX: 0, numY: 0, landscapeX: 0.87, landscapeY: 0.50, landscapeSize: 0.32 },
+  49: { x: 0.48, y: 0.54, size: 0.12, depth: 10, numX: 0, numY: -10, landscapeX: 0.47, landscapeY: 0.515, landscapeSize: 0.24 },
   50: { x: 0.42, y: 0.22, size: 0.15, depth: 4, numX: 0, numY: 0, landscapeX: 0.4, landscapeY: 0.23, landscapeSize: 0.34 },
 };
 
@@ -291,9 +291,7 @@ export class Game extends Phaser.Scene {
     const numX = targetLayout && targetLayout.numX ? targetLayout.numX : 0;
     const numY = targetLayout && targetLayout.numY ? targetLayout.numY : 0;
 
-    // Draw the empty target outline above all placed stickers (which go up to ~40)
-    // but keep it behind the tray (which is 100)
-    const container = this.add.container(0, 0).setDepth(90 + depth);
+    const container = this.add.container(0, 0).setDepth(depth);
     const outline = this.add.image(0, 0, sticker.numberKey).setOrigin(0.5);
     const number = this.add
       .text(numX, numY, String(sticker.id), {
@@ -310,6 +308,7 @@ export class Game extends Phaser.Scene {
     container.outline = outline;
     container.number = number;
     container.isPlaced = false;
+    container.layoutDepth = depth;
     container.setVisible(DEBUG_SHOW_ALL_TARGETS);
     return container;
   }
@@ -337,9 +336,8 @@ export class Game extends Phaser.Scene {
     this.background?.setTint(0x777777);
     this.tray?.setTint(0x445566).setAlpha(0.92);
     const guidanceStickerIds = new Set(this.currentBatch.map((sticker) => sticker.id));
-    const highlightedStickerId = this.getInitialGuidanceStickerId();
     this.draggableNodes.forEach((draggable) => {
-      if (draggable.sticker.id === highlightedStickerId) {
+      if (guidanceStickerIds.has(draggable.sticker.id)) {
         draggable.image?.setTexture(draggable.sticker.coloredKey).clearTint().setAlpha(1);
         this.fitDraggableImageToLayoutFrame(draggable);
       } else {
@@ -352,16 +350,11 @@ export class Game extends Phaser.Scene {
         return;
       }
       target.setVisible(true);
+      target.setDepth(90 + (target.layoutDepth ?? 0));
       this.stopTargetHintPulse(target);
-      if (target.sticker.id === highlightedStickerId) {
-        target.isGuidanceHighlight = true;
-        target.outline.clearTint().setAlpha(TARGET_HIGHLIGHT_ALPHA);
-        target.number.setAlpha(1);
-      } else {
-        target.isGuidanceHighlight = false;
-        target.outline.setTint(TARGET_HINT_TINT).setAlpha(TARGET_HINT_ALPHA);
-        target.number.setAlpha(0.72);
-      }
+      target.isGuidanceHighlight = true;
+      target.outline.clearTint().setAlpha(TARGET_HIGHLIGHT_ALPHA);
+      target.number.setAlpha(1);
       this.startTargetHintPulse(target);
     });
   }
@@ -392,6 +385,7 @@ export class Game extends Phaser.Scene {
       this.stopTargetHintPulse(target);
       target.isGuidanceHighlight = false;
       target.isBatchHintPulse = false;
+      target.setDepth(target.layoutDepth ?? target.depth);
       target.outline.clearTint().setAlpha(1);
       target.number.setAlpha(1);
       const isCurrentTarget = this.currentBatch.some((sticker) => sticker.id === target.sticker.id);
@@ -453,6 +447,7 @@ export class Game extends Phaser.Scene {
 
       target.isBatchHintPulse = true;
       target.isGuidanceHighlight = false;
+      target.setDepth(target.layoutDepth ?? target.depth);
       target.outline.clearTint().setAlpha(1);
       target.number.setAlpha(1);
       this.startTargetHintPulse(target);
@@ -499,10 +494,8 @@ export class Game extends Phaser.Scene {
     image.dragContainer = container;
     image.setInteractive({ cursor: this.handCursor || "pointer" });
     image.on("pointerdown", () => {
-      if (sticker.id === INITIAL_GUIDED_STICKER_ID) {
-        this.dismissInitialGuidance();
-        this.unlockInitialGuidedStickerGate();
-      }
+      this.dismissInitialGuidance();
+      this.unlockInitialGuidedStickerGate();
     });
     this.input.setDraggable(image);
     return container;
@@ -522,7 +515,7 @@ export class Game extends Phaser.Scene {
   }
 
   isDraggableLocked(draggable) {
-    return !this.hasPlacedInitialGuidedSticker && draggable?.sticker?.id !== INITIAL_GUIDED_STICKER_ID;
+    return false;
   }
 
   unlockInitialGuidedStickerGate() {
@@ -535,16 +528,9 @@ export class Game extends Phaser.Scene {
   }
 
   createStickerQueue() {
-    const guidedSticker = STICKERS.find((sticker) => sticker.id === INITIAL_GUIDED_STICKER_ID);
-    const shuffledStickers = STICKERS.filter((sticker) => sticker.id !== INITIAL_GUIDED_STICKER_ID);
+    const shuffledStickers = [...STICKERS];
     Phaser.Utils.Array.Shuffle(shuffledStickers);
-
-    if (!guidedSticker) {
-      return shuffledStickers;
-    }
-
-    const firstBatch = [...shuffledStickers.splice(0, BATCH_SIZE - 1), guidedSticker];
-    return [...firstBatch, ...shuffledStickers];
+    return shuffledStickers;
   }
 
   updateDraggableLocks() {
@@ -606,7 +592,7 @@ export class Game extends Phaser.Scene {
     if (this.wallLine) {
       const wallY = this.backgroundBounds.y + sourceHeight * BACKGROUND_WALL_Y_RATIO * scale;
       this.wallLine
-        .setVisible(isLandscape)
+        .setVisible(true)
         .setPosition(0, wallY)
         .setSize(width, Math.max(1, scale * 1.5));
     }
@@ -886,7 +872,7 @@ export class Game extends Phaser.Scene {
     draggable.homeY = safeY;
     draggable.baseScale = scale;
     draggable.setPosition(safeX, safeY).setScale(scale);
-    const badgeX = sourceWidth * 0.30;
+    const badgeX = sourceWidth * 0.42;
     const badgeY = -sourceHeight * 0.28;
     const badgeTargetScale = this.currentLayout.isLandscape
       ? LANDSCAPE_DRAGGABLE_BADGE_SCALE
@@ -1121,6 +1107,7 @@ export class Game extends Phaser.Scene {
     const backgroundKey = "backgroundBgColoredExtended1";
     const layout = this.getEndSceneBackgroundLayout(backgroundKey, viewportWidth, viewportHeight, isLandscape);
     this.showEndSceneBacking(layout);
+    this.wallLine?.setVisible(false);
 
     if (!this.background || this.background.texture?.key === backgroundKey) {
       if (layout) {
@@ -1231,7 +1218,7 @@ export class Game extends Phaser.Scene {
       .setPosition(0, wallY)
       .setSize(layout.width, Math.max(layout.height - wallY, 1));
     this.endSceneWallLine
-      .setVisible(layout.width > layout.height)
+      .setVisible(true)
       .setPosition(0, wallY)
       .setSize(layout.width, 1);
   }
@@ -1261,7 +1248,6 @@ export class Game extends Phaser.Scene {
 
     this.isLaunchingEndScene = true;
     this.tray?.setVisible(false);
-    this.showEndSceneTrayReplacement();
     this.fadeBackgroundToEndScene(() => {
       this.revealAllStickersForEndScene(() => {
         this.scene.launch("EndScene");
